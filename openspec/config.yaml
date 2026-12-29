@@ -1,0 +1,55 @@
+schema: spec-driven
+
+# Project context (optional)
+# Add only constraints that should guide OpenSpec artifacts and workflows.
+# Include constraints an agent cannot infer by reading the code.
+# Keep general project documentation and discoverable codebase facts out.
+# Example:
+#   context: |
+#     Designs and tasks must cover Windows, macOS, and Linux
+#     Write all artifacts in Spanish
+
+# Per-artifact rules (optional)
+# Add custom rules for specific artifacts.
+# Example:
+#   rules:
+#     proposal:
+#       - Keep proposals under 500 words
+#       - Always state what is out of scope
+#     tasks:
+#       - Break tasks into chunks of max 2 hours
+
+# Per-operation guidance (optional)
+# Add advisory guidance for how apply and archive work should be conducted.
+# This is separate from artifact rules above.
+# Example:
+#   operations:
+#     apply:
+#       guidance:
+#         - Keep test summaries concise
+#     archive:
+#       guidance:
+#         - Summarize the archive outcome before finishing
+
+context: |
+  GitHub repository connected to Jira (project: KAN).
+  Change folder and branch naming convention: <JIRA-KEY>-<short-slug> (e.g., KAN-1-fix-auth-timeout).
+  When creating or proposing a change:
+  - Check if the prompt includes an existing Jira issue key or URL.
+  - If a Jira issue exists: read its details using the Jira tools, name the change folder as <JIRA-KEY>-<short-slug>, and mark the issue as "In Progress".
+  - If no Jira issue exists: first create a new Task in Jira (project KAN) with the change title and summary using the Jira tools, capture the generated key (e.g., KAN-1), name the change folder as <JIRA-KEY>-<short-slug>, and mark that new Task as "In Progress".
+
+rules:
+  proposal:
+    - "Always include the Jira ticket key and URL on the first line (e.g., Jira: [KAN-1](https://masalinasgancedo.atlassian.net/jira/browse/KAN-1))"
+    - Summarize the issue or enhancement, scope, and acceptance criteria
+  tasks:
+    - Include as a final task commenting on the Jira ticket with the PR link and summary of changes
+
+operations:
+  apply:
+    guidance:
+      - Verify that the associated Jira ticket is in "In Progress" status before modifying any code.
+  archive:
+    guidance:
+      - Add a comment to the Jira ticket with the technical summary and move its status to "Done" or "In Review".
