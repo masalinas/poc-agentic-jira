@@ -1,4 +1,4 @@
-# poc-agentic-jira
+# Description
 
 A Proof of Concept (PoC) demonstrating an **agentic, spec-driven development workflow** that connects **OpenSpec** planning artifacts with **Jira** through the **Atlassian MCP (Model Context Protocol)** server.
 
