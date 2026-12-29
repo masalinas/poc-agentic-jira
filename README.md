@@ -12,16 +12,7 @@ This repository explores how an AI coding agent can manage the full lifecycle of
 
 ## Agentic Workflow
 
-```
-+--------------+     +-----------------------+     +---------------------+     +----------------------+
-| 1. Explore   | --> | 2. Propose / Plan     | --> | 3. Apply            | --> | 4. Archive           |
-|              |     |                       |     |                     |     |                      |
-| Clarify idea |     | Link/create Jira Task |     | Verify Jira is      |     | Sync delta specs     |
-| & decisions  |     | Move to In Progress   |     | In Progress         |     | Comment summary on   |
-| (read-only)  |     | Generate proposal,    |     | Implement tasks,    |     | Jira & move to       |
-|              |     | specs, design, tasks  |     | tests, and checks   |     | In Review / Done     |
-+--------------+     +-----------------------+     +---------------------+     +----------------------+
-```
+![Agentic Workflow](./docs/images/openspec-jira-workflow.png)
 
 ### Conventions Enforced by `openspec/config.yaml`
 
@@ -130,7 +121,7 @@ npx openspecui@latest export -o ./dist
 
 ## Walkthrough Screenshots
 
-The following screenshots capture the end-to-end flow: initializing the Atlassian MCP server in the agent CLI, authorizing Jira access, automatically creating and transitioning the first task in Jira from OpenSpec, and inspecting the generated artifacts in OpenSpecUI.
+The following screenshots capture the end-to-end flow: initializing the Atlassian MCP server in the agent CLI, authorizing Jira access, creating and transitioning the task in Jira from OpenSpec, inspecting artifacts in OpenSpecUI, implementing and committing the change on a feature branch, archiving with main spec sync, and moving the Jira ticket to **Finalizado** (Done).
 
 ### 1. Initializing the Atlassian MCP Server
 Starting the agent CLI (`agy`) in the OpenSpec-initialized repository triggers the `atlassian` MCP server initialization.
@@ -176,3 +167,33 @@ OpenSpecUI displays the generated `proposal.md` for `kan-4-fastapi-hello-world` 
 OpenSpecUI renders the `tasks.md` checklist ready for `/openspec-apply-change`, including the final task to comment on Jira ticket `KAN-4` with the PR link and summary.
 
 ![OpenSpecUI tasks view for KAN-4](docs/images/9_opensepc_jira_tasks.png)
+
+### 10. Applying the Change via `/openspec-apply-change`
+Running `/openspec-apply-change` implements the FastAPI scaffold, routes, tests, and quality checks (`ruff`, `pytest`, and `fastapi dev`), then pauses before the Jira/PR task when confirmation or MCP tools are needed.
+
+![Applying the OpenSpec change in the agent CLI](docs/images/10-apply_change.png)
+
+### 11. Creating the Branch, Committing, and Updating Jira via MCP
+After restarting the `atlassian` MCP server, the agent creates the `KAN-4-fastapi-hello-world` branch, commits the implementation, comments on `KAN-4` with the summary and compare link, and completes the remaining task.
+
+![Creating branch, committing, and updating Jira via Atlassian MCP](docs/images/11-commit-change.png)
+
+### 12. Feature Branch Created Following Naming Convention
+`git branch` confirms the repository is on the new `KAN-4-fastapi-hello-world` branch matching the `<JIRA-KEY>-<short-slug>` convention defined in `openspec/config.yaml`.
+
+![Git branch showing KAN-4-fastapi-hello-world](docs/images/12-branch-change.png)
+
+### 13. Archiving the Change & Syncing Main Specs
+Archiving the change syncs the `hello-api` delta spec to `openspec/specs/hello-api/spec.md`, validates it with `openspec validate --specs`, moves the change to `openspec/changes/archive/2026-12-29-kan-4-fastapi-hello-world/`, posts a technical summary comment to `KAN-4`, and transitions the ticket to **Finalizado**.
+
+![Archiving the OpenSpec change and syncing main specs](docs/images/13-archive-change.png)
+
+### 14. Jira Task Automatically Moved to "Finalizado"
+Back on the Jira board, `KAN-4` (*FastAPI Hello World structured scaffold with uv*) now appears in the **Finalizado** column, completing the end-to-end agentic lifecycle.
+
+![Jira board showing KAN-4 completed in Finalizado](docs/images/14-jira-task-done.png)
+
+### 15. Completed Jira Task Detail View
+Opening `KAN-4` confirms the ticket is marked **Finalizado** (**Listo**) with its full scope, acceptance criteria, and agent-posted activity comments.
+
+![Detailed view of completed Jira task KAN-4](docs/images/15-jira-task-done-detail.png)
